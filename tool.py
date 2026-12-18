@@ -2,15 +2,13 @@ import os
 from pathlib import Path
 
 from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, Settings
-from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import tool
-from langchain_ollama import ChatOllama
 from llama_index.embeddings.ollama import OllamaEmbedding
 
 NOTES_DIR = "./notes"
 SUMMARY_DIR = Path("./summaries")
 SUMMARY_DIR.mkdir(exist_ok=True)
-MODEL_NAME = "qwen2.5"
+MODEL_NAME = "qwen2.5:7b"
 os.makedirs(NOTES_DIR, exist_ok=True)
 
 Settings.embed_model = OllamaEmbedding(model_name="nomic-embed-text")

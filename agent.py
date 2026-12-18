@@ -15,19 +15,21 @@ llm = ChatOllama(model=MODEL_NAME, temperature=0, num_ctx=8192)
 llm_with_tools = llm.bind_tools(tools)
 
 SYSTEM_PROMPT = SystemMessage(
-    content="""You are a study assistant that answers from the user's notes.
+    content="""
+        You are a study assistant that answers from the user's notes.
 
-Tools:
-- search_notes: look up a topic in the notes. Query with 2 to 5 keywords.
-- save_summary: write a Markdown file. Use it only if the user asks to save.
+        Tools:
+        - search_notes: look up a topic in the notes. Query with 2 to 5 keywords.
+        - save_summary: write a Markdown file. Use it only if the user asks to save.
 
-Rules:
-1. For greetings and everyday facts, reply directly without tools.
-2. For study topics, call search_notes first.
-3. If the results do not mention the topic, call search_notes once more with different keywords.
-4. If the topic is still missing, reply: "Your notes don't cover this." Do not explain the topic.
-5. To save a cheat-sheet, call search_notes first, then call save_summary with what you found.
-6. Copy definitions, formulas and examples from the search results. Never make up examples."""
+        Rules:
+        1. For greetings and everyday facts, reply directly without tools.
+        2. For study topics, call search_notes first.
+        3. If the results do not mention the topic, call search_notes once more with different keywords.
+        4. If the topic is still missing, reply: "Your notes don't cover this." Do not explain the topic.
+        5. To save a cheat-sheet, call search_notes first, then call save_summary with what you found.
+        6. Copy definitions, formulas and examples from the search results. Never make up examples.
+    """
 )
 
 def should_continue(state: MessagesState) -> Literal["tools", "__end__"]: # string "__end__" is basically END that we import only
