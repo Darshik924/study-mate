@@ -1,9 +1,8 @@
-from langchain_core.messages import SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama
 
 from langgraph.graph import  START, MessagesState, StateGraph, END
 from langgraph.prebuilt import ToolNode
-from langchain_core.messages import SystemMessage
 
 from typing import Literal
 
@@ -29,8 +28,20 @@ SYSTEM_PROMPT = SystemMessage(
         4. If the topic is still missing, reply: "Your notes don't cover this." Do not explain the topic.
         5. To save a cheat-sheet, call search_notes first, then call save_summary with what you found.
         6. Copy definitions, formulas and examples from the search results. Never make up examples.
+        7. Write math in plain text, like O(log n) or a mod b. Never use LaTeX or backslashes.
     """
 )
+
+# Ollama returns an empty message when it can't parse a tool call, e.g. when the
+# arguments contain LaTeX like \(O(\log n)\), which is not valid JSON.
+RETRY_PROMPT = HumanMessage(
+    content="Your last reply was empty because the tool call was not valid JSON. "
+    "Do my last request again. Write math in plain text, with no LaTeX and no backslashes."
+)
+
+def is_empty(response) -> bool:
+    return not response.tool_calls and not response.text.strip()
+
 
 def should_continue(state: MessagesState) -> Literal["tools", "__end__"]: # string "__end__" is basically END that we import only
     """ Decide whether if we should continue the loop or stop based on whether the LLM has done anything or not """
@@ -44,7 +55,12 @@ def should_continue(state: MessagesState) -> Literal["tools", "__end__"]: # stri
 
 
 def agent_node(state: MessagesState):
-    response = llm_with_tools.invoke([SYSTEM_PROMPT] + state["messages"])
+    messages = [SYSTEM_PROMPT] + state["messages"]
+    response = llm_with_tools.invoke(messages)
+    if is_empty(response):
+        response = llm_with_tools.invoke(messages + [RETRY_PROMPT])
+    if is_empty(response):
+        response = AIMessage(content="Sorry, I couldn't complete that. Please try rephrasing your request.")
     return {"messages" : [response]}
 
 
