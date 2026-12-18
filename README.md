@@ -1,4 +1,4 @@
-# Smart Study Notes Assistant
+# Study Notes Assistant
 
 A CLI assistant that answers questions from your own study notes and can save cheat-sheets as Markdown. The models run locally through [Ollama](https://ollama.com), so no API key is needed.
 

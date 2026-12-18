@@ -12,7 +12,7 @@ MODEL_NAME = "qwen2.5:7b"
 os.makedirs(NOTES_DIR, exist_ok=True)
 
 def main():
-    print("Smart study notes assistant Ready! Type 'exit' to quit\n")
+    print("Study notes assistant Ready! Type 'exit' to quit\n")
 
     conversation = []
 
