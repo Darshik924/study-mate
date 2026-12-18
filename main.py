@@ -1,20 +1,23 @@
 import os
 from pathlib import Path
 from typing import Literal
-from dotenv import load_dotenv
 
 from llama_index.core import VectorStoreIndex, SimpleDirectoryReader
 from langchain_core.tools import tool
+from langchain_ollama import OllamaEmbeddings, ChatOllama
 
-load_dotenv()
+embeddings = OllamaEmbeddings(model="nomic-embed-text")
+llm = ChatOllama(model="llama3.2")
 
 NOTES_DIR = "./notes"
-API_KEY = os.getenv("OPENAI_API_KEY")
+SUMMARY_DIR = Path("./summaries")
+SUMMARY_DIR.mkdir(exist_ok=True)
+
 os.makedirs(NOTES_DIR, exist_ok=True)
 
-documents = SimpleDirectoryReader(NOTES_DIR).load_data()
-index = VectorStoreIndex.from_documents(documents)
-retriever = index.as_retriever(similarity_top_k=3)
+# documents = SimpleDirectoryReader(NOTES_DIR).load_data()
+# index = VectorStoreIndex.from_documents(documents)
+# retriever = index.as_retriever(similarity_top_k=3)
 
 @tool
 def search_notes(query: str) -> str:
@@ -38,5 +41,25 @@ def search_notes(query: str) -> str:
 
 @tool 
 def save_summary(filename: str, content: str):
-    """ Save a study cheat-sheet or a Markdown summary to a local file """
-    
+    """ Save a study cheat-sheet or a Markdown summary to a local file 
+    Use this Only when the user asks to save or export something """
+    name = Path(filename).name
+    if not name:
+        return "error: please provide a valid filename\n"
+    if not name.endswith(".md"):
+        name += ".md"
+
+    pathh = SUMMARY_DIR / name # '/' operator joins two paths automatically handles separating them
+    try:
+        pathh.write_text(content, encoding="utf-8")
+    except OSError as err:
+        return f"error saving file: {err}"
+
+    return f"Saved summary to {pathh}"
+
+# A @tool function is called with .invoke and a dict:
+
+print(save_summary.invoke({
+    "filename":"test",
+    "content":"# Test\n- Hello\n- Hey Hey\n"
+}))
