@@ -1,4 +1,6 @@
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+import re
+
+from langchain_core.messages import AIMessage, SystemMessage
 from langchain_ollama import ChatOllama
 
 from langgraph.graph import  START, MessagesState, StateGraph, END
@@ -32,12 +34,17 @@ SYSTEM_PROMPT = SystemMessage(
     """
 )
 
-# Ollama returns an empty message when it can't parse a tool call, e.g. when the
-# arguments contain LaTeX like \(O(\log n)\), which is not valid JSON.
-RETRY_PROMPT = HumanMessage(
-    content="Your last reply was empty because the tool call was not valid JSON. "
-    "Do my last request again. Write math in plain text, with no LaTeX and no backslashes."
-)
+def strip_latex(text: str) -> str:
+    r""" Turn \(O(\log n)\) into O(log n).
+    The model copies LaTeX from its earlier replies into tool calls, where the backslashes
+    are invalid JSON. So we fix that here. """
+    return re.sub(
+        r"\\\((.+?)\\\)|\\\[(.+?)\\\]",
+        lambda m: (m[1] or m[2]).replace("\\", "").strip(),
+        text,
+        flags=re.DOTALL,
+    )
+
 
 def is_empty(response) -> bool:
     return not response.tool_calls and not response.text.strip()
@@ -55,10 +62,8 @@ def should_continue(state: MessagesState) -> Literal["tools", "__end__"]: # stri
 
 
 def agent_node(state: MessagesState):
-    messages = [SYSTEM_PROMPT] + state["messages"]
-    response = llm_with_tools.invoke(messages)
-    if is_empty(response):
-        response = llm_with_tools.invoke(messages + [RETRY_PROMPT])
+    response = llm_with_tools.invoke([SYSTEM_PROMPT] + state["messages"])
+    response.content = strip_latex(response.text)
     if is_empty(response):
         response = AIMessage(content="Sorry, I couldn't complete that. Please try rephrasing your request.")
     return {"messages" : [response]}

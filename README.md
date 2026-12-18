@@ -131,8 +131,8 @@ Add at least one readable file to `notes/`, then start again.
 **Slow replies**
 Run `ollama ps` while the assistant is replying to see whether the model is using the CPU or GPU. On a CPU, try a smaller model that supports tool calling.
 
-**Empty reply, or no file after a save request**
-This is a known problem actually - the model sometimes returns nothing instead of calling `save_summary`. Check `summaries/`, then ask again with the topic and a filename.
+**"Sorry, I couldn't complete that", or no file after a save request**
+The model's tool call was probably invalid, so nothing was saved. Ask again with the topic and a filename.
 
 ## Note
 
