@@ -1,23 +1,23 @@
 import os
 from pathlib import Path
-from typing import Literal
 
-from llama_index.core import VectorStoreIndex, SimpleDirectoryReader
+from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, Settings
 from langchain_core.tools import tool
-from langchain_ollama import OllamaEmbeddings, ChatOllama
-
-embeddings = OllamaEmbeddings(model="nomic-embed-text")
-llm = ChatOllama(model="llama3.2")
+from langchain_ollama import ChatOllama
+from llama_index.embeddings.ollama import OllamaEmbedding
 
 NOTES_DIR = "./notes"
 SUMMARY_DIR = Path("./summaries")
 SUMMARY_DIR.mkdir(exist_ok=True)
-
 os.makedirs(NOTES_DIR, exist_ok=True)
 
-# documents = SimpleDirectoryReader(NOTES_DIR).load_data()
-# index = VectorStoreIndex.from_documents(documents)
-# retriever = index.as_retriever(similarity_top_k=3)
+Settings.embed_model = OllamaEmbedding(model_name="nomic-embed-text")
+
+documents = SimpleDirectoryReader(NOTES_DIR).load_data()
+index = VectorStoreIndex.from_documents(documents)
+retriever = index.as_retriever(similarity_top_k=3)
+
+llm = ChatOllama(model="llama3.2")
 
 @tool
 def search_notes(query: str) -> str:
@@ -58,6 +58,7 @@ def save_summary(filename: str, content: str):
     return f"Saved summary to {pathh}"
 
 # A @tool function is called with .invoke and a dict:
+
 
 print(save_summary.invoke({
     "filename":"test",
