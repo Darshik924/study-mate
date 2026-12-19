@@ -81,8 +81,8 @@ A GPU is optional, but replies can take several minutes without one.
 3. Ask a question at the `You$` prompt:
 
    ```text
-   You$ What is the time complexity of Euclid's algorithm?
-   You$ Search my notes on Euclid's algorithm and save a cheat-sheet as euclid.md
+   You$ How to check if a relation is a Transitive Relation ?
+   You$ Search my notes on Transitive relation and save a cheat-sheet as transitive_relation.md
    ```
 
 4. Type `exit` or `quit` to stop.
@@ -137,3 +137,5 @@ The model's tool call was probably invalid, so nothing was saved. Ask again with
 ## Note
 
 Notes are processed by your local Ollama server. The `notes/` and `summaries/` folders are not ignored by Git, so add them to `.gitignore` if you don't want to commit their contents.
+
+The sample notes and summaries in the repository are AI-generated (made using NoteFuse AI) and purely for testing purposes only, I do not own them. In the sample test we have asked it to save a cheat-sheet.
